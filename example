@@ -1,0 +1,66 @@
+import { useSelector, useDispatch } from 'react-redux';
+// import { handleSearchProduct } from '../../redux/slices/productSlice.js';
+// The previous import was commented out in the original snippet, so I'll assume a placeholder path for the example
+import { handleSearchProduct } from './src/redux/slices/productSlice.js'; 
+import { useEffect, useState } from 'react';
+import Card from './src/components/card/card.js';
+import './dashboard.css';
+
+function DashBoard() {
+  const products = useSelector((state) => state.products.productsData);
+  const searchingProducts = useSelector((state) => state.products.searchData);
+  const dispatch = useDispatch(); // Get the dispatch function once at the top level
+  console.log('search product data', searchingProducts);
+
+  const [searchItem, setSearchItem] = useState(''); // Initialize with an empty string
+
+  // Use a single useEffect hook to dispatch the search action after a delay
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      // Dispatch the action correctly using the obtained 'dispatch' function
+      if (searchItem.trim().length > 0) {
+        dispatch(handleSearchProduct(searchItem));
+      }
+    }, 2000);
+
+    return () => clearTimeout(timer);
+  }, [searchItem, dispatch, handleSearchProduct]); // Add dispatch and the handler to dependencies for clarity/correctness
+
+  const isSearching = searchItem.trim() !== '';
+  const displayProducts = isSearching ? searchingProducts : products;
+
+  return (
+    <>
+      <header>
+        <h1>DashBoard</h1>
+        <input
+          type="text"
+          placeholder="Search products..."
+          value={searchItem}
+          onChange={(e) => setSearchItem(e.target.value)}
+        />
+        {/* <Link to= /cart > <button>Cart</button> </Link> */}
+      </header>
+      <main>
+        {displayProducts.length > 0 ? (
+          displayProducts.map((item) => (
+            <Card
+              key={item.id}
+              id={item.id}
+              image={item.image || item.img} // Use relevant prop names
+              name={item.name || item.title}
+              description={item.description || item.discription}
+              price={item.price}
+              // addToCart={addToCart}
+            />
+          ))
+        ) : (
+          <p>No products found</p>
+        )}
+      </main>
+      <footer>Ecommerce site</footer>
+    </>
+  );
+}
+
+export default DashBoard;
